@@ -4,6 +4,5 @@
 
 - 로그인 없이 링크만 열면 다음 경기 시간·구장·상대를 확인
 - 누구나 점수(또는 승리 팀만) 입력·수정, 8강 추첨 배정, 현장 지연 시간 조정
-- 저장소: Firebase Realtime Database (`dc2026` 경로), 설정은 `config.js`
-- 보안 규칙: `database.rules.json` 내용을 Firebase 콘솔 > Realtime Database > 규칙에 붙여넣기
+- 저장소: ntfy.sh 실시간 채널(로그인 없음, 메시지 12시간 보관)
 - 배포: GitHub Pages (main 브랜치 루트)
