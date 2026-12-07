@@ -294,27 +294,34 @@ $('#view').onclick=e=>{const m=e.target.closest('[data-m]');if(m)return openMatc
 
 draw();setInterval(draw,30000);
 
-// ---------- 공유 데이터 연결 (ntfy.sh 실시간 채널 · 로그인 없음)
-// 모든 입력은 {p:경로, d:값} 메시지로 채널에 쌓이고, 열 때마다 처음부터 순서대로 재생해 같은 상태를 만든다.
-const CH='https://ntfy.sh/dc2026-teamsix-k7q3x9w2';
+// ---------- 공유 데이터 연결 (Firebase Realtime Database REST · 로그인 없음 · 영구 보관)
+const DBU='https://dreamcup-2026-default-rtdb.firebaseio.com/dc2026';
+let ROOT={};
+function setAt(obj,path,val,merge){const ks=path.split('/').filter(Boolean);if(!ks.length){return merge&&val&&typeof val==='object'?Object.assign(obj||{},val):(val??{})}
+  let o=obj;for(const k of ks.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k]}
+  const last=ks[ks.length-1];
+  if(merge&&val&&typeof val==='object'){o[last]=Object.assign(o[last]&&typeof o[last]==='object'?o[last]:{},val);for(const k in val)if(val[k]===null)delete o[last][k]}
+  else if(val===null)delete o[last];else o[last]=val;return obj}
+function syncFrom(v){v=v||{};
+  for(const k of Object.keys(R))delete R[k];for(const k of Object.keys(S))delete S[k];
+  for(const[k,d]of Object.entries(v.m||{}))apply('m/'+k,d);
+  for(const[k,d]of Object.entries(v.s||{}))apply('s/'+k,d);
+  C.delay=0;if(v.cfg&&v.cfg.main)apply('cfg/main',v.cfg.main);
+  save();draw()}
 function apply(p,d){const[col,k]=String(p).split('/');if(!k)return;
   if(col==='m'&&MID[k]){if(d)R[k]=d;else delete R[k]}
   else if(col==='s'&&/^s[1-8]$/.test(k)){if(d&&T[+d.t])S[k]={t:+d.t};else delete S[k]}
   else if(col==='cfg'&&k==='main'&&d&&Number.isFinite(+d.delay))C.delay=+d.delay;}
-function take(msg){try{const o=JSON.parse(msg);apply(o.p,o.d)}catch(e){}}
 function save(){try{localStorage.setItem('dc-state',JSON.stringify({R,S,C}))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem('dc-state')||'null');if(c){Object.assign(R,c.R||{});Object.assign(S,c.S||{});Object.assign(C,c.C||{});draw()}}catch(e){}
-db={put:async(p,d)=>{const r=await fetch(CH,{method:'POST',body:JSON.stringify({p,d})});if(!r.ok)throw new Error(r.status);save()}};
-let last='all',es=null;
-function listen(){es&&es.close();es=new EventSource(CH+'/sse?since='+last);
+db={put:async(p,d)=>{const r=await fetch(DBU+'/'+p+'.json',{method:d===null?'DELETE':'PUT',body:d===null?undefined:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);save()}};
+let es=null;
+function listen(){es&&es.close();es=new EventSource(DBU+'.json');
   es.onopen=()=>note('실시간 연결됨 · 경기 카드를 눌러 누구나 점수를 입력할 수 있어요.');
-  es.onmessage=e=>{try{const o=JSON.parse(e.data);if(o.event!=='message')return;last=o.id;take(o.message);save();draw()}catch(err){}};
+  const on=merge=>e=>{try{const o=JSON.parse(e.data);ROOT=setAt(ROOT,o.path,o.data,merge)||{};syncFrom(ROOT)}catch(err){}};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
   es.onerror=()=>note('연결이 잠시 끊겼어요. 자동으로 다시 연결하는 중…',true);}
-(async()=>{try{const r=await fetch(CH+'/json?poll=1&since=all');const t=await r.text();
-    for(const k of Object.keys(R))delete R[k];for(const k of Object.keys(S))delete S[k];
-    for(const line of t.split('\n')){if(!line.trim())continue;try{const o=JSON.parse(line);if(o.event==='message'){last=o.id;take(o.message)}}catch(e){}}
-    save();draw();}catch(e){note('서버에 연결하지 못했어요. 이전에 본 내용을 보여주는 중이에요.',true)}
-  listen();})();
+listen();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&es&&es.readyState===2)listen()});
 }
 </script>
