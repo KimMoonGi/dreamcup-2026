@@ -4,6 +4,6 @@
 
 - 로그인 없이 링크만 열면 다음 경기 시간·구장·상대를 확인
 - 누구나 점수(또는 승리 팀만) 입력·수정, 8강 추첨 배정, 현장 지연 시간 조정
-- 저장소: Firebase Realtime Database `dreamcup-2026-default-rtdb` 의 `dc2026` 경로 (REST + 실시간 스트림, 영구 보관)
+- 저장소: Firebase Realtime Database `dreamcup-2026-default-rtdb` (싱가포르) 의 `dc2026` 경로 (REST + 실시간 스트림, 영구 보관)
 - 보안 규칙: dc2026 아래 m(경기)·s(추첨)·cfg(설정)만 누구나 읽기·쓰기
 - 배포: GitHub Pages (main 브랜치 루트)
