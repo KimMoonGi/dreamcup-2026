@@ -138,24 +138,24 @@ tr:last-child td{border-bottom:0}
 <script>
 {
 const DAY='2026-12-13';
-const T={1:'하남KSA',2:'AAFC충암',3:'크로스축구클럽',4:'제이아이FC',5:'THE AVENGERS',6:'GAFC',7:'원주니어FC',8:'킹주니어FC',9:'SSFC',10:'팀식스FC',11:'싸커스토리'};
-const G={A:[1,2,3,4],B:[5,6,7,8],C:[9,10,11]};
+const T={1:'하남KSA',2:'AAFC충암',3:'크로스축구클럽',4:'제이아이FC',5:'THE AVENGERS',6:'GAFC',7:'원주니어FC',8:'킹주니어FC',9:'SSFC',10:'팀식스미금',11:'싸커스토리',12:'팀식스시흥'};
+const G={A:[1,2,3,4],B:[5,6,7,8],C:[9,10,11,12]};
 const GOF=n=>Object.keys(G).find(k=>G[k].includes(+n));
 // [경기번호, 구장, 시작, 단계, 홈, 원정]
 const RAW=[
-[21,'A','14:13','C',9,10],[26,'A','14:33','C',9,11],
-[27,'A','14:50','A',1,2],[27,'B','14:50','A',3,4],
-[28,'A','15:07','B',5,6],[28,'B','15:07','B',7,8],
-[29,'A','15:24','C',10,11],[29,'B','15:24','A',1,4],
-[30,'A','15:44','C',9,10],[30,'B','15:44','B',5,8],
-[31,'A','16:01','A',1,3],[31,'B','16:01','A',2,4],
-[32,'A','16:18','B',5,7],[32,'B','16:18','B',6,8],
-[33,'A','16:35','C',9,11],[33,'B','16:35','A',2,3],
-[34,'A','16:55','C',10,11],[34,'B','16:55','B',6,7],
-[35,'A','17:35','8강','s1','s2'],[35,'B','17:35','8강','s3','s4'],
-[36,'A','17:52','8강','s5','s6'],[36,'B','17:52','8강','s7','s8'],
-[37,'A','18:12','4강','W35A','W35B'],[37,'B','18:12','4강','W36A','W36B'],
-[38,'A','18:32','결승','W37A','W37B'],[38,'B','18:32','3·4위전','L37A','L37B']];
+[20,'A','14:25','A',1,2],[20,'B','14:25','A',3,4],
+[22,'A','14:42','B',5,6],[22,'B','14:42','B',7,8],
+[24,'A','14:59','C',9,10],[24,'B','14:59','C',11,12],
+[26,'A','15:16','A',1,3],[26,'B','15:16','A',2,4],
+[28,'A','15:33','B',5,7],[28,'B','15:33','B',6,8],
+[29,'A','15:50','C',9,11],[29,'B','15:50','C',10,12],
+[30,'A','16:07','A',1,4],[30,'B','16:07','A',2,3],
+[31,'A','16:24','B',5,8],[31,'B','16:24','B',6,7],
+[32,'A','16:41','C',9,12],[32,'B','16:41','C',10,11],
+[34,'A','17:35','8강','s1','s2'],[34,'B','17:35','8강','s3','s4'],
+[35,'A','17:52','8강','s5','s6'],[35,'B','17:52','8강','s7','s8'],
+[36,'A','18:12','4강','W34A','W34B'],[36,'B','18:12','4강','W35A','W35B'],
+[37,'A','18:32','결승','W36A','W36B'],[37,'B','18:32','3·4위전','L36A','L36B']];
 const M=RAW.map(([no,f,st,stg,h,a])=>({id:no+f,no,f,st,stg,h,a,ko:!G[stg]}));
 const MID=Object.fromEntries(M.map(m=>[m.id,m]));
 const R={},S={},C={delay:0};let db=null;
@@ -312,8 +312,8 @@ function apply(p,d){const[col,k]=String(p).split('/');if(!k)return;
   if(col==='m'&&MID[k]){if(d)R[k]=d;else delete R[k]}
   else if(col==='s'&&/^s[1-8]$/.test(k)){if(d&&T[+d.t])S[k]={t:+d.t};else delete S[k]}
   else if(col==='cfg'&&k==='main'&&d&&Number.isFinite(+d.delay))C.delay=+d.delay;}
-function save(){try{localStorage.setItem('dc-state',JSON.stringify({R,S,C}))}catch(e){}}
-try{const c=JSON.parse(localStorage.getItem('dc-state')||'null');if(c){Object.assign(R,c.R||{});Object.assign(S,c.S||{});Object.assign(C,c.C||{});draw()}}catch(e){}
+function save(){try{localStorage.setItem('dc-state2',JSON.stringify({R,S,C}))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem('dc-state2')||'null');if(c){Object.assign(R,c.R||{});Object.assign(S,c.S||{});Object.assign(C,c.C||{});draw()}}catch(e){}
 db={put:async(p,d)=>{const r=await fetch(DBU+'/'+p+'.json',{method:d===null?'DELETE':'PUT',body:d===null?undefined:JSON.stringify(d)});if(!r.ok)throw new Error(r.status);save()}};
 let es=null;
 function listen(){es&&es.close();es=new EventSource(DBU+'.json');
